@@ -1,0 +1,140 @@
+:root {
+  --app-bg: #f5f6f8;
+  --panel-bg: #ffffff;
+  --primary: #1677ff;
+  --text-main: #1a1a1a;
+  --text-sub: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* 375px 设计稿 -> 37.5px 根字号；大屏最多放大到 500px 宽 */
+  --app-max-width: 500px;
+  --tabbar-height: 50px;
+  font-size: clamp(37.5px, 10vw, 50px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  background: var(--app-bg);
+}
+
+.app-content {
+  flex: 1;
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+}
+
+.tabbar-wrap {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #fff;
+  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.04);
+}
+
+.page {
+  padding: 16px;
+}
+
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.hero {
+  padding: 24px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1677ff, #5b8ff9);
+  color: #fff;
+}
+
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.hero p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.notice {
+  margin-top: 12px;
+  border-radius: 10px;
+}
+
+.panel {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--panel-bg);
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.feature-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+.feature-list li + li {
+  margin-top: 6px;
+}
+
+.sub-header {
+  padding: 20px 4px 4px;
+}
+
+.sub-header h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.sub-header p {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+.mt {
+  margin-top: 12px;
+}
