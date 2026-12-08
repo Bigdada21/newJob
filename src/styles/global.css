@@ -22,7 +22,9 @@ body {
   margin: 0;
   background: var(--app-bg);
   color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }

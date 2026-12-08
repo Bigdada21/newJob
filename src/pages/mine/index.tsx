@@ -15,12 +15,7 @@ export default function Mine() {
 
       <section className="panel">
         <h2>修改昵称</h2>
-        <Input
-          value={draft}
-          onChange={setDraft}
-          placeholder="请输入昵称"
-          clearable
-        />
+        <Input value={draft} onChange={setDraft} placeholder="请输入昵称" clearable />
         <Button
           block
           color="primary"
