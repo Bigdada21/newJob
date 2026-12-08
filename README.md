@@ -13,7 +13,7 @@
 | 路由 | React Router 7（createBrowserRouter + 懒加载） |
 | 状态管理 | Zustand 5 |
 | 网络请求 | Axios（拦截器 + 类型化封装） |
-| 样式适配 | postcss-pxtorem + clamp 根字号 |
+| 样式适配 | postcss-pxtorem + min(10vw, 50px) 根字号 |
 
 ## 快速开始
 
@@ -57,7 +57,7 @@ src/
 
 - `index.html` 配置 `viewport-fit=cover`，支持刘海屏 / 安全区。
 - 按 **375px 宽设计稿** 直接写 `px`，构建时 PostCSS 自动转换为 `rem`（`rootValue: 37.5`），`node_modules` 内的第三方组件样式不转换。
-- 根字号使用 `clamp(37.5px, 10vw, 50px)`：小屏等比缩放，大屏内容最大宽度 500px 居中，避免平板 / 桌面端被拉得过大。
+- 根字号使用 `min(10vw, 50px)`：375px 屏幕上为 37.5px（与 375px 设计稿 1:1），320px 小屏等比缩小到 32px，大屏封顶 50px、内容最大宽度 500px 居中。
 - 底部 TabBar 使用 `env(safe-area-inset-bottom)` 避开 iPhone 底部横条。
 - 某个元素不想被转换时，给它加 `.no-rem` 类名。
 

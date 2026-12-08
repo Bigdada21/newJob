@@ -11,10 +11,10 @@
 }
 
 html {
-  /* 375px 设计稿 -> 37.5px 根字号；大屏最多放大到 500px 宽 */
+  /* 375px 设计稿 -> 37.5px 根字号；小屏等比缩小，大屏封顶 50px（内容宽 500px） */
   --app-max-width: 500px;
   --tabbar-height: 50px;
-  font-size: clamp(37.5px, 10vw, 50px);
+  font-size: min(10vw, 50px);
   -webkit-text-size-adjust: 100%;
 }
 
