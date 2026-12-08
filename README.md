@@ -4,16 +4,16 @@
 
 ## 技术栈
 
-| 能力 | 方案 |
-| --- | --- |
-| 框架 | React 19 |
-| 构建 | Vite 7 + @vitejs/plugin-react |
-| 语言 | TypeScript 5（strict 模式） |
-| UI 组件 | antd-mobile 5 + antd-mobile-icons |
-| 路由 | React Router 7（createBrowserRouter + 懒加载） |
-| 状态管理 | Zustand 5 |
-| 网络请求 | Axios（拦截器 + 类型化封装） |
-| 样式适配 | postcss-pxtorem + min(10vw, 50px) 根字号 |
+| 能力     | 方案                                           |
+| -------- | ---------------------------------------------- |
+| 框架     | React 19                                       |
+| 构建     | Vite 7 + @vitejs/plugin-react                  |
+| 语言     | TypeScript 5（strict 模式）                    |
+| UI 组件  | antd-mobile 5 + antd-mobile-icons              |
+| 路由     | React Router 7（createBrowserRouter + 懒加载） |
+| 状态管理 | Zustand 5                                      |
+| 网络请求 | Axios（拦截器 + 类型化封装）                   |
+| 样式适配 | postcss-pxtorem + min(10vw, 50px) 根字号       |
 
 ## 快速开始
 
@@ -35,7 +35,11 @@ npm run dev        # 启动开发服务器（支持局域网访问）
 npm run build      # TypeScript 检查 + 生产构建，输出到 dist/
 npm run preview    # 本地预览 dist/ 构建产物
 npm run typecheck  # 仅执行 TypeScript 检查
+npm run lint       # 检查代码格式（Prettier）
+npm run format     # 自动格式化代码（Prettier）
 ```
+
+首次 `npm install` 会自动执行 `prepare` 脚本初始化 Husky hooks。
 
 ## 目录结构
 
@@ -63,10 +67,10 @@ src/
 
 ## 环境变量
 
-| 文件 | 说明 |
-| --- | --- |
-| `.env.development` | 开发环境，`VITE_API_BASE_URL=/api` |
-| `.env.production` | 生产环境，默认 `https://api.example.com`，按实际后端地址修改 |
+| 文件               | 说明                                                         |
+| ------------------ | ------------------------------------------------------------ |
+| `.env.development` | 开发环境，`VITE_API_BASE_URL=/api`                           |
+| `.env.production`  | 生产环境，默认 `https://api.example.com`，按实际后端地址修改 |
 
 新增变量时，记得在 `src/vite-env.d.ts` 的 `ImportMetaEnv` 中补充类型声明。
 
@@ -76,6 +80,14 @@ src/
 - 业务请求统一走 `src/api/request.ts` 导出的 `get` / `post`，不要在组件里直接调用 axios。
 - 跨页面共享状态放在 `src/store/` 中，使用 Zustand 的 `create` 创建。
 - 通用样式写进 `src/styles/global.css`，组件私有样式就近书写。
+
+## 提交规范与 CI
+
+- 提交信息必须遵循 [Conventional Commits](https://www.conventionalcommits.org/)：`type(scope): subject`，例如 `feat: add login`、`fix(api): handle 401`。
+- 允许的类型：`feat` / `fix` / `perf` / `refactor` / `docs` / `style` / `test` / `build` / `ci` / `chore` / `revert`。
+- 本地由 Husky + commitlint 校验提交信息（`.husky/commit-msg`），由 lint-staged + Prettier 在提交前格式化暂存文件（`.husky/pre-commit`）。规则见 `commitlint.config.js` 和 `.prettierrc.json`。
+- 紧急情况下可用 `git commit --no-verify` 跳过本地校验，但服务端规则集仍会拦截不合规提交。
+- `.github/workflows/ci.yml` 在 `main` 的 push 和 PR 上运行 `npm ci`、`npm run lint`、`npm run build`。在 GitHub 分支规则集中把状态检查 `build` 设为必需，即可拦截构建不通过的 PR。
 
 ## 部署提示
 
