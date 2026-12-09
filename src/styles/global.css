@@ -4,6 +4,23 @@
   --primary: #1677ff;
   --text-main: #1a1a1a;
   --text-sub: #6b7280;
+  --skeleton-bg: #e8eaee;
+}
+
+:root[data-theme='dark'] {
+  --app-bg: #111827;
+  --panel-bg: #1f2937;
+  --text-main: #f3f4f6;
+  --text-sub: #9ca3af;
+  --skeleton-bg: #374151;
+  --adm-color-background: #1f2937;
+  --adm-color-background-body: #111827;
+  --adm-color-text: #f3f4f6;
+  --adm-color-text-secondary: #9ca3af;
+  --adm-color-border: #374151;
+  --adm-button-background-color: #1677ff;
+  --adm-center-popup-background-color: #1f2937;
+  color-scheme: dark;
 }
 
 * {
@@ -61,7 +78,7 @@ a {
   max-width: var(--app-max-width);
   margin: 0 auto;
   padding-bottom: env(safe-area-inset-bottom);
-  background: #fff;
+  background: var(--panel-bg);
   box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -141,4 +158,43 @@ a {
 
 .mt {
   margin-top: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.skeleton {
+  border-radius: 8px;
+  background: var(--skeleton-bg);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-hero {
+  height: 120px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+}
+
+.skeleton-line {
+  height: 16px;
+  margin-bottom: 12px;
+}
+
+.skeleton-line.short {
+  width: 60%;
+}
+
+.skeleton-panel {
+  height: 140px;
+  margin: 16px 0;
+  border-radius: 14px;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
 }

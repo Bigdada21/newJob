@@ -2,6 +2,7 @@ import { TabBar } from 'antd-mobile'
 import { AppOutline, CompassOutline, UserOutline } from 'antd-mobile-icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import ScrollToTop from '@/components/ScrollToTop'
+import DocumentTitle from '@/components/DocumentTitle'
 
 const tabs = [
   { key: '/', title: '首页', icon: <AppOutline /> },
@@ -16,6 +17,7 @@ export default function TabBarLayout() {
   return (
     <div className="app-shell">
       <ScrollToTop />
+      <DocumentTitle />
       <main className="app-content">
         <Outlet />
       </main>

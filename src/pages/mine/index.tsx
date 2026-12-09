@@ -1,9 +1,11 @@
-import { Button, Input, Toast } from 'antd-mobile'
+import { Button, Input, Switch, Toast } from 'antd-mobile'
 import { useState } from 'react'
 import { useUserStore } from '@/store/user'
+import { useThemeStore } from '@/store/theme'
 
 export default function Mine() {
   const { name, setName } = useUserStore()
+  const { theme, toggle } = useThemeStore()
   const [draft, setDraft] = useState(name)
 
   return (
@@ -27,6 +29,13 @@ export default function Mine() {
         >
           保存
         </Button>
+      </section>
+
+      <section className="panel">
+        <div className="setting-row">
+          <span>暗色模式</span>
+          <Switch checked={theme === 'dark'} onChange={toggle} />
+        </div>
       </section>
     </div>
   )

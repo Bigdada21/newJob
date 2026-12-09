@@ -11,9 +11,11 @@
 | 语言     | TypeScript 5（strict 模式）                    |
 | UI 组件  | antd-mobile 5 + antd-mobile-icons              |
 | 路由     | React Router 7（createBrowserRouter + 懒加载） |
-| 状态管理 | Zustand 5                                      |
+| 状态管理 | Zustand 5（含 persist 持久化）                 |
 | 网络请求 | Axios（拦截器 + 类型化封装）                   |
 | 样式适配 | postcss-pxtorem + min(10vw, 50px) 根字号       |
+| 测试     | Vitest + Testing Library + jsdom               |
+| 主题     | 亮色 / 暗色切换（CSS 变量 + persist）          |
 
 ## 快速开始
 
@@ -31,12 +33,16 @@ npm run dev
 ## 常用脚本
 
 ```bash
-npm run dev        # 启动开发服务器（支持局域网访问）
-npm run build      # TypeScript 检查 + 生产构建，输出到 dist/
-npm run preview    # 本地预览 dist/ 构建产物
-npm run typecheck  # 仅执行 TypeScript 检查
-npm run lint       # ESLint 检查 + Prettier 格式检查
-npm run format     # ESLint 自动修复 + Prettier 格式化
+npm run dev          # 启动开发服务器（支持局域网访问）
+npm run build        # TypeScript 检查 + 生产构建，输出到 dist/
+npm run preview      # 本地预览 dist/ 构建产物
+npm run typecheck    # 仅执行 TypeScript 检查
+npm run test         # 运行单元测试（Vitest）
+npm run test:watch   # 监听模式运行测试
+npm run test:coverage # 测试并生成覆盖率报告
+npm run lint         # ESLint 检查 + Prettier 格式检查
+npm run format       # ESLint 自动修复 + Prettier 格式化
+npm run analyze      # 构建并生成体积分析报告 dist/bundle-report.html
 ```
 
 首次 `npm install` 会自动执行 `prepare` 脚本初始化 Husky hooks。
@@ -46,16 +52,19 @@ npm run format     # ESLint 自动修复 + Prettier 格式化
 ```
 src/
 ├── api/request.ts       # Axios 实例、token 注入、错误处理、get/post 封装
-├── components/          # 通用组件：ScrollToTop / ErrorBoundary
+├── components/          # 通用组件：ScrollToTop / ErrorBoundary / DocumentTitle / PageSkeleton / ThemeSync
 ├── layouts/             # 页面布局（底部 TabBar）
 ├── pages/               # 业务页面：home / discover / mine
 ├── router/index.tsx     # 路由配置与页面懒加载
-├── store/user.ts        # Zustand 示例 store
-├── styles/global.css    # 全局重置、移动端适配与安全区样式
+├── store/               # Zustand store：user / theme（均含 persist）
+├── styles/global.css    # 全局重置、移动端适配、安全区与暗色主题变量
+├── test/setup.ts        # 测试环境初始化
 ├── utils/storage.ts     # localStorage 安全读写 + token 管理
 ├── vite-env.d.ts        # 环境变量类型声明
-├── App.tsx              # 应用入口（ErrorBoundary + Suspense + RouterProvider）
+├── App.tsx              # 应用入口（ErrorBoundary + ThemeSync + Suspense + RouterProvider）
 └── main.tsx             # React 挂载 + antd-mobile 中文语言包
+
+public/                  # favicon.svg / apple-touch-icon.svg / manifest.webmanifest
 ```
 
 ## 移动端适配说明
@@ -68,10 +77,10 @@ src/
 
 ## 环境变量
 
-| 文件               | 说明                                                         |
-| ------------------ | ------------------------------------------------------------ |
-| `.env.development` | 开发环境，`VITE_API_BASE_URL=/api`                           |
-| `.env.production`  | 生产环境，默认 `https://api.example.com`，按实际后端地址修改 |
+| 文件               | 说明                                                      |
+| ------------------ | --------------------------------------------------------- |
+| `.env.development` | 开发环境，`VITE_API_BASE_URL=/api`                        |
+| `.env.production`  | 生产环境，默认 `/api`（同域）；独立后端域名时改为完整地址 |
 
 新增变量时，记得在 `src/vite-env.d.ts` 的 `ImportMetaEnv` 中补充类型声明。
 
@@ -88,9 +97,11 @@ src/
   ```
 
 - token 读写统一走 `src/utils/storage.ts` 的 `getToken` / `setToken` / `removeToken`，不要直接操作 `localStorage`。
-- 跨页面共享状态放在 `src/store/` 中，使用 Zustand 的 `create` 创建。
-- 通用样式写进 `src/styles/global.css`，组件私有样式就近书写。
+- 跨页面共享状态放在 `src/store/` 中，使用 Zustand 的 `create` 创建；需要持久化的 store 用 `persist` 中间件。
+- 通用样式写进 `src/styles/global.css`，组件私有样式就近书写。暗色模式通过 `html[data-theme='dark']` 覆盖 CSS 变量实现，由 `ThemeSync` 同步 `useThemeStore`。
 - 代码质量由 ESLint（flat config，见 `eslint.config.js`）把关，格式由 Prettier 统一；`npm run lint` 同时跑两者，CI 中也会执行。
+- 单元测试用 Vitest + Testing Library，文件就近命名为 `*.test.ts(x)`；`npm run test` 运行，`npm run test:coverage` 生成覆盖率。CI 中也会执行。
+- 需要查看打包体积分布时运行 `npm run analyze`，报告输出到 `dist/bundle-report.html`（已被 git 忽略）。
 
 ## 提交规范与 CI
 
