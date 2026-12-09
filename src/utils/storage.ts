@@ -1,3 +1,5 @@
+const TOKEN_KEY = 'token'
+
 export const storage = {
   get<T>(key: string, fallback: T): T {
     try {
@@ -7,10 +9,40 @@ export const storage = {
       return fallback
     }
   },
+
   set(key: string, value: unknown): void {
-    localStorage.setItem(key, JSON.stringify(value))
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // 隐私模式或存储空间不足时静默失败，不影响主流程
+    }
   },
+
   remove(key: string): void {
-    localStorage.removeItem(key)
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // 同上
+    }
+  },
+
+  getToken(): string | null {
+    try {
+      return localStorage.getItem(TOKEN_KEY)
+    } catch {
+      return null
+    }
+  },
+
+  setToken(token: string): void {
+    try {
+      localStorage.setItem(TOKEN_KEY, token)
+    } catch {
+      // 同上
+    }
+  },
+
+  removeToken(): void {
+    this.remove(TOKEN_KEY)
   },
 }

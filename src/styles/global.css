@@ -71,8 +71,10 @@ a {
 
 .page-loading {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 16px;
   min-height: 100vh;
 }
 

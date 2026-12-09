@@ -35,8 +35,8 @@ npm run dev        # 启动开发服务器（支持局域网访问）
 npm run build      # TypeScript 检查 + 生产构建，输出到 dist/
 npm run preview    # 本地预览 dist/ 构建产物
 npm run typecheck  # 仅执行 TypeScript 检查
-npm run lint       # 检查代码格式（Prettier）
-npm run format     # 自动格式化代码（Prettier）
+npm run lint       # ESLint 检查 + Prettier 格式检查
+npm run format     # ESLint 自动修复 + Prettier 格式化
 ```
 
 首次 `npm install` 会自动执行 `prepare` 脚本初始化 Husky hooks。
@@ -45,15 +45,16 @@ npm run format     # 自动格式化代码（Prettier）
 
 ```
 src/
-├── api/request.ts       # Axios 实例、token 注入、错误提示、get/post 封装
+├── api/request.ts       # Axios 实例、token 注入、错误处理、get/post 封装
+├── components/          # 通用组件：ScrollToTop / ErrorBoundary
 ├── layouts/             # 页面布局（底部 TabBar）
 ├── pages/               # 业务页面：home / discover / mine
 ├── router/index.tsx     # 路由配置与页面懒加载
 ├── store/user.ts        # Zustand 示例 store
 ├── styles/global.css    # 全局重置、移动端适配与安全区样式
-├── utils/storage.ts     # localStorage 安全读写封装
+├── utils/storage.ts     # localStorage 安全读写 + token 管理
 ├── vite-env.d.ts        # 环境变量类型声明
-├── App.tsx              # 应用入口（Suspense + RouterProvider）
+├── App.tsx              # 应用入口（ErrorBoundary + Suspense + RouterProvider）
 └── main.tsx             # React 挂载 + antd-mobile 中文语言包
 ```
 
@@ -78,8 +79,18 @@ src/
 
 - 新页面放在 `src/pages/` 下，并在 `src/router/index.tsx` 中注册（推荐用 `lazy()` 懒加载）。
 - 业务请求统一走 `src/api/request.ts` 导出的 `get` / `post`，不要在组件里直接调用 axios。
+- 请求层已统一处理 401（清除 token + 提示）、错误文案映射与 2 秒内错误提示去重。有登录页时在应用入口注册跳转回调：
+
+  ```ts
+  import { setUnauthorizedHandler } from '@/api/request'
+
+  setUnauthorizedHandler(() => navigate('/login'))
+  ```
+
+- token 读写统一走 `src/utils/storage.ts` 的 `getToken` / `setToken` / `removeToken`，不要直接操作 `localStorage`。
 - 跨页面共享状态放在 `src/store/` 中，使用 Zustand 的 `create` 创建。
 - 通用样式写进 `src/styles/global.css`，组件私有样式就近书写。
+- 代码质量由 ESLint（flat config，见 `eslint.config.js`）把关，格式由 Prettier 统一；`npm run lint` 同时跑两者，CI 中也会执行。
 
 ## 提交规范与 CI
 
