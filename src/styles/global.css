@@ -7,20 +7,23 @@
   --skeleton-bg: #e8eaee;
 }
 
+/* 业务自定义变量随主题切换；--adm-* 组件变量交给 antd-mobile 官方暗色方案，
+   由 ThemeSync 设置 html[data-prefers-color-scheme='dark'] 触发，覆盖全部组件。 */
 :root[data-theme='dark'] {
   --app-bg: #111827;
   --panel-bg: #1f2937;
   --text-main: #f3f4f6;
   --text-sub: #9ca3af;
   --skeleton-bg: #374151;
-  --adm-color-background: #1f2937;
-  --adm-color-background-body: #111827;
-  --adm-color-text: #f3f4f6;
-  --adm-color-text-secondary: #9ca3af;
-  --adm-color-border: #374151;
-  --adm-button-background-color: #1677ff;
-  --adm-center-popup-background-color: #1f2937;
   color-scheme: dark;
+}
+
+/* antd-mobile 官方暗色方案未覆盖少数直接以 --adm-color-white 作底色的组件，
+   这里按组件兜底，不修改变量本身（该变量同时用于蓝底白字的选中态）。 */
+html[data-prefers-color-scheme='dark'] .adm-number-keyboard-footer,
+html[data-prefers-color-scheme='dark'] .adm-tree-select,
+html[data-prefers-color-scheme='dark'] .adm-tree-select-multiple {
+  background-color: var(--adm-color-background);
 }
 
 * {
@@ -197,4 +200,19 @@ a {
   50% {
     opacity: 0.5;
   }
+}
+
+/* 尊重系统的"减少动态效果"设置 */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.page-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 32px;
 }
