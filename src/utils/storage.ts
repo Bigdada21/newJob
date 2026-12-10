@@ -43,6 +43,11 @@ export const storage = {
   },
 
   removeToken(): void {
-    this.remove(TOKEN_KEY)
+    // 不用 this.remove，避免方法被解构调用时丢失 this
+    try {
+      localStorage.removeItem(TOKEN_KEY)
+    } catch {
+      // 同上
+    }
   },
 }

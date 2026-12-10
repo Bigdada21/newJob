@@ -11,7 +11,7 @@ export default function DocumentTitle() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = `${titles[pathname] ?? 'newJob'} · newJob`
+    document.title = titles[pathname] ? `${titles[pathname]} · newJob` : 'newJob'
   }, [pathname])
 
   return null
