@@ -1,18 +1,23 @@
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useMatches } from 'react-router-dom'
 
-const titles: Record<string, string> = {
-  '/': '首页',
-  '/discover': '发现',
-  '/mine': '我的',
+interface RouteHandle {
+  title?: string
 }
 
+/**
+ * 标题取自路由配置的 handle（见 src/router/index.tsx），
+ * 新增页面只需在路由里写 title，无需再维护一份路径映射表。
+ * useMatches 需要 data router，项目使用 createBrowserRouter，满足条件。
+ */
 export default function DocumentTitle() {
-  const { pathname } = useLocation()
+  const matches = useMatches()
+  const leaf = matches[matches.length - 1]
+  const title = (leaf?.handle as RouteHandle | undefined)?.title
 
   useEffect(() => {
-    document.title = titles[pathname] ? `${titles[pathname]} · newJob` : 'newJob'
-  }, [pathname])
+    document.title = title ? `${title} · newJob` : 'newJob'
+  }, [title])
 
   return null
 }

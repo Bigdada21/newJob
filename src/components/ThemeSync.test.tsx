@@ -14,6 +14,11 @@ describe('ThemeSync', () => {
       meta.setAttribute('name', 'theme-color')
       document.head.appendChild(meta)
     }
+    if (!document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')) {
+      const statusMeta = document.createElement('meta')
+      statusMeta.setAttribute('name', 'apple-mobile-web-app-status-bar-style')
+      document.head.appendChild(statusMeta)
+    }
   })
 
   afterEach(() => {
@@ -41,6 +46,11 @@ describe('ThemeSync', () => {
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
       THEME_COLOR.dark,
     )
+    expect(
+      document
+        .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+        ?.getAttribute('content'),
+    ).toBe('black')
   })
 
   it('主题切换时同步更新 DOM', () => {

@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', '*.tsbuildinfo'] },
+  { ignores: ['dist', 'coverage', 'node_modules', '*.tsbuildinfo'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -25,7 +25,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/router/**/*.tsx'],
+    files: ['src/router/**/*.tsx', 'src/ui/**/*.ts'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

@@ -18,7 +18,20 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/vite-env.d.ts'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/main.tsx',
+        'src/vite-env.d.ts',
+        'src/ui/index.ts', // 纯 re-export 的按需引入清单，无可执行逻辑
+      ],
+      // CI 跑 test:coverage，低于阈值直接失败，防止覆盖率悄悄下滑
+      thresholds: {
+        statements: 80,
+        branches: 85,
+        functions: 80,
+        lines: 80,
+      },
     },
   },
 })

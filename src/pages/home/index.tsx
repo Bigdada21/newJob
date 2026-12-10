@@ -1,4 +1,4 @@
-import { Button, NoticeBar, Tag, Toast } from 'antd-mobile'
+import { Button, NoticeBar, Tag, Toast } from '@/ui'
 import { useNavigate } from 'react-router-dom'
 
 export default function Home() {

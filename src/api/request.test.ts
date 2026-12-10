@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   isAxiosError: vi.fn((v: unknown) => (v as { isAxiosError?: boolean })?.isAxiosError === true),
 }))
 
-vi.mock('antd-mobile', () => ({ Toast: { show: mocks.showToast } }))
+vi.mock('@/ui', () => ({ Toast: { show: mocks.showToast } }))
 
 vi.mock('axios', () => {
   const instance = {
@@ -40,8 +40,8 @@ function axiosError(overrides: Record<string, unknown> = {}) {
 
 describe('request 拦截器', () => {
   beforeAll(() => {
-    requestFulfilled = mocks.requestUse.mock.calls[0][0] as Fulfilled
-    responseRejected = mocks.responseUse.mock.calls[0][1] as Rejected
+    requestFulfilled = mocks.requestUse.mock.calls[0]![0] as Fulfilled
+    responseRejected = mocks.responseUse.mock.calls[0]![1] as Rejected
   })
 
   beforeEach(() => {
@@ -143,6 +143,23 @@ describe('request 拦截器', () => {
     expect(mocks.showToast).toHaveBeenCalledWith({ content: '请求失败，请稍后重试' })
   })
 
+  it('skipErrorToast 的业务请求不弹统一提示', async () => {
+    const error = axiosError({ response: { status: 500 }, config: { skipErrorToast: true } })
+    await expect(responseRejected(error)).rejects.toBe(error)
+    expect(mocks.showToast).not.toHaveBeenCalled()
+  })
+
+  it('401 即使关闭提示也会清 token 并触发回调', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    storage.setToken('token-401')
+    const error = axiosError({ response: { status: 401 }, config: { skipErrorToast: true } })
+    await expect(responseRejected(error)).rejects.toBe(error)
+    expect(storage.getToken()).toBeNull()
+    expect(handler).toHaveBeenCalledOnce()
+    expect(mocks.showToast).not.toHaveBeenCalled()
+  })
+
   it('setUnauthorizedHandler 可替换回调', async () => {
     const first = vi.fn()
     const second = vi.fn()
@@ -203,5 +220,26 @@ describe('request get/post 封装', () => {
   it('get 失败时向上抛出', async () => {
     mocks.get.mockRejectedValue(new Error('network'))
     await expect(get('/fail')).rejects.toThrow('network')
+  })
+
+  it('get 透传 signal 与 skipErrorToast', async () => {
+    const controller = new AbortController()
+    mocks.get.mockResolvedValue({ data: 'ok' })
+    await get<string>('/demo', undefined, {
+      signal: controller.signal,
+      skipErrorToast: true,
+    })
+    expect(mocks.get).toHaveBeenCalledWith('/demo', {
+      params: undefined,
+      signal: controller.signal,
+      skipErrorToast: true,
+    })
+  })
+
+  it('post 把 options 作为第三个参数透传', async () => {
+    const controller = new AbortController()
+    mocks.post.mockResolvedValue({ data: null })
+    await post<null>('/submit', { a: 1 }, { signal: controller.signal })
+    expect(mocks.post).toHaveBeenCalledWith('/submit', { a: 1 }, { signal: controller.signal })
   })
 })

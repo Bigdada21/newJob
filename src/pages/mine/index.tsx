@@ -1,4 +1,4 @@
-import { Button, Input, Switch, Toast } from 'antd-mobile'
+import { Button, Input, Switch, Toast } from '@/ui'
 import { useState } from 'react'
 import { useUserStore } from '@/store/user'
 import { useThemeStore } from '@/store/theme'

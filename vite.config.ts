@@ -9,8 +9,11 @@ export default defineConfig(({ mode }) => {
   // 用非 VITE_ 前缀，确保该值只在 Node 侧使用，不会被注入客户端产物。
   const env = loadEnv(mode, process.cwd(), '')
   const proxyTarget = env.API_PROXY_TARGET
+  // 部署到子路径（如 GitHub Pages 的 /newJob/）时设置 BASE_PATH=/newJob/
+  const basePath = env.BASE_PATH || '/'
 
   return {
+    base: basePath,
     plugins: [
       react(),
       mode === 'analyze' &&
@@ -37,13 +40,21 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (!id.includes('node_modules')) return
-            if (id.includes('antd-mobile')) return 'antd-mobile'
-            if (id.includes('react-router') || id.includes('@remix-run')) return 'router'
-            if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
+            // Windows 下模块 id 用反斜杠，先归一化，保证各平台产物结构一致
+            const moduleId = id.replace(/\\/g, '/')
+            if (!moduleId.includes('node_modules')) return
+            if (moduleId.includes('antd-mobile')) return 'antd-mobile'
+            if (moduleId.includes('react-router') || moduleId.includes('@remix-run')) {
+              return 'router'
+            }
+            if (
+              moduleId.includes('react-dom') ||
+              moduleId.includes('/react/') ||
+              moduleId.includes('scheduler')
+            ) {
               return 'react-vendor'
             }
-            if (id.includes('axios')) return 'axios'
+            if (moduleId.includes('axios')) return 'axios'
             return 'vendor'
           },
         },

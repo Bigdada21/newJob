@@ -13,7 +13,13 @@ export default function ThemeSync() {
     } else {
       delete root.dataset.prefersColorScheme
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', THEME_COLOR[theme] ?? THEME_COLOR.light)
+    // iOS 状态栏文字在暗色下需要深色背景才可读
+    document
+      .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+      ?.setAttribute('content', theme === 'dark' ? 'black' : 'default')
   }, [theme])
 
   return null

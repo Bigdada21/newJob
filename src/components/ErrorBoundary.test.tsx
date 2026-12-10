@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ErrorBoundary from './ErrorBoundary'
 
@@ -42,5 +42,31 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     )
     expect(screen.getByRole('button', { name: '重新加载' })).toBeInTheDocument()
+  })
+
+  it('自定义 fallback 覆盖默认整页兜底并拿到 retry', () => {
+    render(
+      <ErrorBoundary fallback={(retry) => <button onClick={retry}>局部重试</button>}>
+        <Boom />
+      </ErrorBoundary>,
+    )
+    expect(screen.getByRole('button', { name: '局部重试' })).toBeInTheDocument()
+    expect(screen.queryByText('页面出错了')).not.toBeInTheDocument()
+  })
+
+  it('自定义 fallback 的 retry 可局部重渲染子树', () => {
+    let shouldThrow = true
+    function MaybeBoom() {
+      if (shouldThrow) throw new Error('boom')
+      return <div>恢复正常</div>
+    }
+    render(
+      <ErrorBoundary fallback={(retry) => <button onClick={retry}>局部重试</button>}>
+        <MaybeBoom />
+      </ErrorBoundary>,
+    )
+    shouldThrow = false
+    fireEvent.click(screen.getByRole('button', { name: '局部重试' }))
+    expect(screen.getByText('恢复正常')).toBeInTheDocument()
   })
 })

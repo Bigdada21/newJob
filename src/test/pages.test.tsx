@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ChangeEvent, ReactElement, ReactNode } from 'react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Home from '@/pages/home'
 import Discover from '@/pages/discover'
@@ -9,10 +9,9 @@ import TabBarLayout from '@/layouts/TabBarLayout'
 import { useThemeStore } from '@/store/theme'
 import { useUserStore } from '@/store/user'
 
-const mocks = vi.hoisted(() => ({ showToast: vi.fn() }))
+const mocks = vi.hoisted(() => ({ showToast: vi.fn(), getDemo: vi.fn() }))
 
-vi.mock('antd-mobile', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('antd-mobile')>()
+vi.mock('@/ui', async () => {
   const React = await vi.importActual<typeof import('react')>('react')
   const el = React.createElement
 
@@ -44,8 +43,9 @@ vi.mock('antd-mobile', async (importOriginal) => {
     )
 
   return {
-    ...actual,
     Toast: { show: mocks.showToast },
+    Result: ({ title, description }: { title: string; description?: string }) =>
+      el('div', null, title, description),
     Button: ({ children, onClick }: { children?: ReactNode; onClick?: () => void }) =>
       el('button', { onClick }, children),
     NoticeBar: ({ content }: { content: string }) => el('div', null, content),
@@ -85,6 +85,8 @@ vi.mock('antd-mobile', async (importOriginal) => {
   }
 })
 
+vi.mock('@/api/request', () => ({ get: mocks.getDemo }))
+
 vi.mock('antd-mobile-icons', async () => {
   const React = await vi.importActual<typeof import('react')>('react')
   const Icon = () => React.createElement('span', null, 'icon')
@@ -105,6 +107,7 @@ describe('页面渲染与交互', () => {
   beforeEach(() => {
     localStorage.clear()
     mocks.showToast.mockClear()
+    mocks.getDemo.mockReset()
     useUserStore.setState({ name: '访客' })
     useThemeStore.setState({ theme: 'light' })
   })
@@ -129,6 +132,28 @@ describe('页面渲染与交互', () => {
     expect(mocks.showToast).toHaveBeenCalledWith({ content: '已关闭消息推送' })
   })
 
+  it('发现页请求演示展示请求结果', async () => {
+    mocks.getDemo.mockResolvedValue({ ok: true })
+    renderWithRouter(<Discover />)
+    fireEvent.click(screen.getByText('请求演示（get /demo）'))
+    await waitFor(() => expect(screen.getByText('请求成功')).toBeInTheDocument())
+    expect(mocks.getDemo).toHaveBeenCalledWith('/demo', undefined, expect.any(Object))
+  })
+
+  it('发现页请求失败时展示失败提示', async () => {
+    mocks.getDemo.mockRejectedValue(new Error('offline'))
+    renderWithRouter(<Discover />)
+    fireEvent.click(screen.getByText('请求演示（get /demo）'))
+    await waitFor(() =>
+      expect(screen.getByText('请求失败（请检查 API_PROXY_TARGET）')).toBeInTheDocument(),
+    )
+  })
+
+  it('首页"前往发现页"按钮可点击', () => {
+    renderWithRouter(<Home />)
+    fireEvent.click(screen.getByText('前往发现页'))
+  })
+
   it('我的页修改昵称会写入 store', () => {
     renderWithRouter(<Mine />)
     fireEvent.change(screen.getByPlaceholderText('请输入昵称'), { target: { value: '张三' } })
@@ -151,17 +176,28 @@ describe('页面渲染与交互', () => {
   })
 })
 
+/** TabBarLayout 内的 DocumentTitle 用 useMatches，必须用 data router 渲染 */
+function renderLayout() {
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/',
+        element: <TabBarLayout />,
+        children: [
+          { index: true, element: <div>首页内容区</div> },
+          { path: 'discover', element: <div>发现内容区</div> },
+          { path: 'mine', element: <div>我的内容区</div> },
+        ],
+      },
+    ],
+    { initialEntries: ['/'] },
+  )
+  render(<RouterProvider router={router} />)
+}
+
 describe('TabBarLayout', () => {
   it('渲染三个 Tab 与当前页面内容', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <Routes>
-          <Route path="/" element={<TabBarLayout />}>
-            <Route index element={<div>首页内容区</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
+    renderLayout()
     expect(screen.getByText('首页内容区')).toBeInTheDocument()
     expect(screen.getByText('首页')).toBeInTheDocument()
     expect(screen.getByText('发现')).toBeInTheDocument()
@@ -169,16 +205,7 @@ describe('TabBarLayout', () => {
   })
 
   it('点击 Tab 触发路由跳转', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <Routes>
-          <Route path="/" element={<TabBarLayout />}>
-            <Route index element={<div>首页内容区</div>} />
-            <Route path="discover" element={<div>发现内容区</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
+    renderLayout()
     fireEvent.click(screen.getByText('发现'))
     expect(screen.getByText('发现内容区')).toBeInTheDocument()
   })
